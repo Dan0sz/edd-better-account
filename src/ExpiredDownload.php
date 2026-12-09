@@ -14,8 +14,6 @@ namespace Daan\EDD\BetterAccount;
  * straight to the checkout.
  */
 class ExpiredDownload {
-	private $text_domain = 'edd-better-account';
-
 	/**
 	 * Build class.
 	 */
@@ -59,7 +57,7 @@ class ExpiredDownload {
 
 		$can_download['message'] = sprintf(
 			/* translators: %s: URL that adds the license renewal to the cart. */
-			__( 'Your license key for this purchase is expired. <a href="%s">Renew your license key</a> and you will be allowed to download your files again.', $this->text_domain ),
+			__( 'Your license key for this purchase is expired. <a href="%s">Renew your license key</a> and you will be allowed to download your files again.', 'edd-better-account' ),
 			esc_url( $renewal_url )
 		);
 
