@@ -47,6 +47,10 @@ providers anyone can sign up with (Gmail, Outlook, etc.) are skipped.
 
 ![A notice about a similar account, with a link to log into the other account](.github/screenshots/similar-account.png)
 
+When a customer tries to download a file (e.g. from Your Files) of a purchase whose license key expired, EDD Software
+Licensing refuses it with "Renew your license key and you will be allowed to download your files again." **Renew your
+license key** now links to the license's renewal URL, which puts the renewal in the cart and opens the checkout.
+
 On smaller screens, each row of a table (e.g. Orders, Subscriptions or Manage Sites) becomes a card, with the column's
 name next to each value.
 

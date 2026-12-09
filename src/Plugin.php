@@ -44,6 +44,8 @@ class Plugin {
 		$this->other_accounts = new OtherAccounts( $this->tabs );
 		$this->login          = new Login( $this->tabs );
 
+		new ExpiredDownload();
+
 		$this->init();
 	}
 
