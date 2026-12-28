@@ -90,7 +90,10 @@ class InvoiceVatNumber {
 			return $value;
 		}
 
-		if ( $this->normalize( $invoice_vat ) !== $this->normalize( $vat->vat_number ) ) {
+		$checkout_vat = $this->normalize( $vat->vat_number );
+		$prefixes     = $this->get_prefixes( $checkout_vat );
+
+		if ( $this->strip_prefix( $this->normalize( $invoice_vat ), $prefixes ) !== $this->strip_prefix( $checkout_vat, $prefixes ) ) {
 			return $value;
 		}
 
@@ -98,14 +101,46 @@ class InvoiceVatNumber {
 	}
 
 	/**
-	 * "DE 123.456.789", "de123456789" and "123456789" are the same number. The country prefix is left out, because
-	 * customers don't always type it (and Greece's is EL or GR).
+	 * "DE 123.456.789" and "de123456789" are the same number.
 	 *
 	 * @param string $number
 	 *
 	 * @return string
 	 */
 	private function normalize( $number ) {
-		return preg_replace( '/^[A-Z]{2}/', '', strtoupper( preg_replace( '/[^a-z0-9]/i', '', (string) $number ) ) );
+		return strtoupper( preg_replace( '/[^a-z0-9]/i', '', (string) $number ) );
+	}
+
+	/**
+	 * The country prefix of the checkout VAT number, which always has one. Greece's is EL or GR.
+	 *
+	 * @param string $checkout_vat A normalized VAT number.
+	 *
+	 * @return string[]
+	 */
+	private function get_prefixes( $checkout_vat ) {
+		$prefix = substr( $checkout_vat, 0, 2 );
+
+		return in_array( $prefix, [ 'EL', 'GR' ], true ) ? [ 'EL', 'GR' ] : [ $prefix ];
+	}
+
+	/**
+	 * Customers don't always type the country prefix, so "DE123456789" and "123456789" are the same number. Only that
+	 * country's prefix is removed: letters which belong to the number itself stay, e.g. the key in French VAT number
+	 * "FRAB123456789".
+	 *
+	 * @param string   $number   A normalized VAT number.
+	 * @param string[] $prefixes
+	 *
+	 * @return string
+	 */
+	private function strip_prefix( $number, $prefixes ) {
+		foreach ( $prefixes as $prefix ) {
+			if ( strpos( $number, $prefix ) === 0 ) {
+				return substr( $number, 2 );
+			}
+		}
+
+		return $number;
 	}
 }
