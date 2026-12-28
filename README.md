@@ -51,6 +51,11 @@ When a customer tries to download a file (e.g. from Your Files) of a purchase wh
 Licensing refuses it with "Renew your license key and you will be allowed to download your files again." **Renew your
 license key** now links to the license's renewal URL, which puts the renewal in the cart and opens the checkout.
 
+Invoices (EDD Pro) show the customer's VAT number once. The invoice has two VAT number fields: **Tax/VAT**, which
+customers can fill in themselves for the invoice, and **VAT Details**, the VAT number from the checkout (the one that's
+validated and decides the reverse charge). If both hold the same number, the **Tax/VAT** line is hidden. Spaces, dots,
+case and the country prefix are ignored when comparing, so `de 123.456.789` and `DE123456789` are the same number.
+
 On smaller screens, each row of a table (e.g. Orders, Subscriptions or Manage Sites) becomes a card, with the column's
 name next to each value.
 
