@@ -90,10 +90,7 @@ class InvoiceVatNumber {
 			return $value;
 		}
 
-		$checkout_vat = $this->normalize( $vat->vat_number );
-		$prefixes     = $this->get_prefixes( $checkout_vat );
-
-		if ( $this->strip_prefix( $this->normalize( $invoice_vat ), $prefixes ) !== $this->strip_prefix( $checkout_vat, $prefixes ) ) {
+		if ( ! in_array( $this->normalize( $invoice_vat ), $this->get_spellings( $vat->vat_number ), true ) ) {
 			return $value;
 		}
 
@@ -112,35 +109,25 @@ class InvoiceVatNumber {
 	}
 
 	/**
-	 * The country prefix of the checkout VAT number, which always has one. Greece's is EL or GR.
+	 * The ways customers write the checkout VAT number, which always has a country prefix: with it, or without it, since
+	 * customers don't always type it (Greece's is EL or GR). Only the prefix is ever left out, so letters which belong to
+	 * the number itself stay, e.g. the key in French VAT number "FRAB123456789" (or "FRFR123456789").
 	 *
-	 * @param string $checkout_vat A normalized VAT number.
+	 * @param string $checkout_vat
 	 *
 	 * @return string[]
 	 */
-	private function get_prefixes( $checkout_vat ) {
-		$prefix = substr( $checkout_vat, 0, 2 );
+	private function get_spellings( $checkout_vat ) {
+		$checkout_vat = $this->normalize( $checkout_vat );
+		$prefix       = substr( $checkout_vat, 0, 2 );
+		$number       = substr( $checkout_vat, 2 );
+		$spellings    = [ $checkout_vat, $number ];
 
-		return in_array( $prefix, [ 'EL', 'GR' ], true ) ? [ 'EL', 'GR' ] : [ $prefix ];
-	}
-
-	/**
-	 * Customers don't always type the country prefix, so "DE123456789" and "123456789" are the same number. Only that
-	 * country's prefix is removed: letters which belong to the number itself stay, e.g. the key in French VAT number
-	 * "FRAB123456789".
-	 *
-	 * @param string   $number   A normalized VAT number.
-	 * @param string[] $prefixes
-	 *
-	 * @return string
-	 */
-	private function strip_prefix( $number, $prefixes ) {
-		foreach ( $prefixes as $prefix ) {
-			if ( strpos( $number, $prefix ) === 0 ) {
-				return substr( $number, 2 );
-			}
+		if ( in_array( $prefix, [ 'EL', 'GR' ], true ) ) {
+			$spellings[] = 'EL' . $number;
+			$spellings[] = 'GR' . $number;
 		}
 
-		return $number;
+		return $spellings;
 	}
 }
