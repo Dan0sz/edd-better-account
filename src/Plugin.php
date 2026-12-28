@@ -45,6 +45,7 @@ class Plugin {
 		$this->login          = new Login( $this->tabs );
 
 		new ExpiredDownload();
+		new InvoiceVatNumber();
 
 		$this->init();
 	}
